@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculateur de Moyenne Scolaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #232838;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --text: #e8ecf4;
+    --muted: #6b7591;
+    --card-shadow: 0 8px 40px 0 rgba(79,142,247,0.07);
+    --radius: 18px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0 0 80px;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    padding: 48px 0 0;
+    text-align: center;
+    position: relative;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 520px; height: 320px;
+    background: radial-gradient(ellipse at center, rgba(79,142,247,0.13) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    opacity: 0.8;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(120deg, #e8ecf4 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-bottom: 0;
+  }
+
+  
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  
+  .moyenne-card {
+    margin: 44px auto 0;
+    background: linear-gradient(135deg, #141928 60%, #1a1f35 100%);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 38px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255,255,255,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+  .moyenne-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,142,247,0.09) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .moyenne-left { flex: 1; }
+  .moyenne-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .moyenne-value {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent);
+    transition: color 0.5s;
+    position: relative;
+  }
+  .moyenne-value .denom {
+    font-size: 0.38em;
+    color: var(--muted);
+    font-weight: 400;
+    vertical-align: super;
+    margin-left: 2px;
+  }
+  .appreciation-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    background: rgba(79,142,247,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(79,142,247,0.2);
+    transition: all 0.4s ease;
+    letter-spacing: 0.5px;
+  }
+  .appreciation-badge.insuffisant { background: rgba(248,113,113,0.12); color: var(--red); border-color: rgba(248,113,113,0.2); }
+  .appreciation-badge.passable { background: rgba(251,191,36,0.10); color: var(--yellow); border-color: rgba(251,191,36,0.2); }
+  .appreciation-badge.assez-bien { background: rgba(167,139,250,0.12); color: var(--accent2); border-color: rgba(167,139,250,0.2); }
+  .appreciation-badge.bien { background: rgba(79,142,247,0.12); color: var(--accent); border-color: rgba(79,142,247,0.2); }
+  .appreciation-badge.tres-bien { background: rgba(52,211,153,0.12); color: var(--green); border-color: rgba(52,211,153,0.2); }
+
+  .moyenne-right {
+    text-align: right;
+    min-width: 110px;
+  }
+  .stat-block { margin-bottom: 14px; }
+  .stat-label { font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 2px; }
+  .stat-val { font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text); }
+
+  /* liste de matières */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 44px 0 20px;
+    gap: 16px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(79,142,247,0.25);
+  }
+  .btn-add:hover { background: #3a7ae8; transform: translateY(-1px); box-shadow: 0 6px 28px rgba(79,142,247,0.38); }
+  .btn-add:active { transform: translateY(0); }
+  .btn-add svg { width: 16px; height: 16px; }
+
+  /* liste de matières */
+  .matieres-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .matiere-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    animation: slideIn 0.32s cubic-bezier(.22,.68,0,1.2) both;
+    position: relative;
+    overflow: hidden;
+  }
+  .matiere-card:hover { border-color: rgba(79,142,247,0.35); box-shadow: 0 4px 24px rgba(79,142,247,0.07); }
+  .matiere-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 3px 0 0 3px;
+    opacity: 0.6;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(22px) scale(0.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .matiere-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .matiere-name-input {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 0;
+    border-bottom: 1.5px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .matiere-name-input:focus { border-bottom-color: var(--accent); }
+  .matiere-name-input::placeholder { color: var(--muted); }
+
+  .btn-delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.2s, background 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-delete:hover { color: var(--red); background: rgba(248,113,113,0.1); }
+  .btn-delete svg { width: 16px; height: 16px; }
+
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    .inputs-grid { grid-template-columns: 1fr 1fr; }
+    .moyenne-card { flex-direction: column; padding: 26px 22px; }
+    .moyenne-right { text-align: left; display: flex; gap: 28px; }
+    .stat-block { margin-bottom: 0; }
+  }
+  @media (max-width: 380px) {
+    .inputs-grid { grid-template-columns: 1fr 1fr; }
+    .moyenne-right { flex-direction: column; gap: 8px; }
+  }
+
+  .input-group { display: flex; flex-direction: column; gap: 5px; }
+  .input-label {
+    font-size: 9.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .note-input {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 8px 10px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .note-input::-webkit-inner-spin-button,
+  .note-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .note-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,142,247,0.12); }
+  .note-input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(248,113,113,0.12); }
+
+  .matiere-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+  .matiere-moy-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .matiere-moy-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--accent);
+    transition: color 0.3s;
+  }
+  .matiere-coef { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .matiere-coef span { color: var(--text); font-weight: 600; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    display: none;
+  }
+  .empty-state.visible { display: block; }
+  .empty-state svg { width: 40px; height: 40px; margin-bottom: 14px; opacity: 0.3; }
+  .empty-state p { font-size: 13px; letter-spacing: 0.5px; }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 99px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* PULSE ANIMATION FOR MOYENNE UPDATE */
+  @keyframes pulseFade {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.04); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .pulsing { animation: pulseFade 0.4s ease; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    margin-top: 56px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-label">📚 Outil Scolaire</div>
+  <h1>Calculateur<br>de Moyenne</h1>
+  <p class="subtitle"></p>
+</header>
+
+<div class="container">
+
+  <!-- CARTE MOYENNE GÉNÉRALE -->
+  <div class="moyenne-card">
+    <div class="moyenne-left">
+      <div class="moyenne-label">Moyenne Générale</div>
+      <div class="moyenne-value" id="moyenneVal">—<span class="denom">/20</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="appreciation-badge" id="appreciationBadge">Ajoute des matières</div>
+    </div>
+    <div class="moyenne-right">
+      <div class="stat-block">
+        <div class="stat-label">Matières</div>
+        <div class="stat-val" id="nbMatieres">0</div>
+      </div>
+      <div class="stat-block">
+        <div class="stat-label">Coef. total</div>
+        <div class="stat-val" id="coefTotal">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTE -->
+  <div class="section-header">
+    <div class="section-title">Mes Matières</div>
+    <button class="btn-add" id="btnAdd" onclick="addMatiere()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Ajouter une matière
+    </button>
+  </div>
+
+  <div class="empty-state visible" id="emptyState">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2z"/><path d="M12 8v4m0 4h.01"/></svg>
+    <p>Aucune matière ajoutée.<br>Clique sur <strong>Ajouter une matière</strong> pour commencer.</p>
+  </div>
+
+  <div class="matieres-list" id="matieresList"></div>
+
+</div>
+
+<footer>CALCULATEUR DE MOYENNE — Meissa FALL © 2026</footer>
+
+<script>
+  let matieres = [];
+  let idCounter = 0;
+
+  // Load from localStorage
+  const saved = localStorage.getItem('matieres_data');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      matieres = parsed.matieres || [];
+      idCounter = parsed.idCounter || 0;
+    } catch(e) {}
+  }
+
+  function save() {
+    localStorage.setItem('matieres_data', JSON.stringify({ matieres, idCounter }));
+  }
+
+  function addMatiere(data) {
+    const id = ++idCounter;
+    const m = data || { id, name: '', coef: 1, d1: '', d2: '', compo: '' };
+    if (!data) { m.id = id; matieres.push(m); save(); }
+    renderMatiere(m);
+    updateGlobals();
+    checkEmpty();
+  }
+
+  function deleteMatiere(id) {
+    const card = document.getElementById('card-' + id);
+    if (card) {
+      card.style.transition = 'opacity 0.22s, transform 0.22s';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(0.96) translateY(8px)';
+      setTimeout(() => {
+        card.remove();
+        matieres = matieres.filter(m => m.id !== id);
+        save();
+        updateGlobals();
+        checkEmpty();
+      }, 220);
+    }
+  }
+
+  function renderMatiere(m) {
+    const list = document.getElementById('matieresList');
+    const div = document.createElement('div');
+    div.className = 'matiere-card';
+    div.id = 'card-' + m.id;
+    div.innerHTML = `
+      <div class="matiere-top">
+        <input class="matiere-name-input" type="text" placeholder="Nom de la matière (ex: Maths)"
+          value="${escHtml(m.name)}" oninput="updateField(${m.id},'name',this.value)" />
+        <button class="btn-delete" onclick="deleteMatiere(${m.id})" title="Supprimer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6m4-6v6"/>
+            <path d="M9 6V4h6v2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="inputs-grid">
+        <div class="input-group">
+          <label class="input-label">Coefficient</label>
+          <input class="note-input" id="coef-${m.id}" type="number" min="0.5" max="10" step="0.5"
+            value="${m.coef}" placeholder="1"
+            oninput="updateField(${m.id},'coef',this.value)" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Devoir 1 /20</label>
+          <input class="note-input" id="d1-${m.id}" type="number" min="0" max="20" step="0.25"
+            value="${m.d1}" placeholder="—"
+            oninput="updateField(${m.id},'d1',this.value)" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Devoir 2 /20</label>
+          <input class="note-input" id="d2-${m.id}" type="number" min="0" max="20" step="0.25"
+            value="${m.d2}" placeholder="—"
+            oninput="updateField(${m.id},'d2',this.value)" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">Composition /20</label>
+          <input class="note-input" id="compo-${m.id}" type="number" min="0" max="20" step="0.25"
+            value="${m.compo}" placeholder="—"
+            oninput="updateField(${m.id},'compo',this.value)" />
+        </div>
+      </div>
+      <div class="matiere-footer">
+        <div>
+          <div class="matiere-moy-label">Moyenne matière</div>
+          <div class="matiere-moy-val" id="moy-${m.id}">—</div>
+        </div>
+        <div class="matiere-coef">Coef. <span id="coef-display-${m.id}">${parseFloat(m.coef)||1}</span></div>
+      </div>
+    `;
+    list.appendChild(div);
+    refreshMatiereMoy(m.id);
+  }
+
+  function updateField(id, field, value) {
+    const m = matieres.find(x => x.id === id);
+    if (!m) return;
+
+    // Validate note fields 0-20
+    if (['d1','d2','compo'].includes(field)) {
+      const num = parseFloat(value);
+      const input = document.getElementById(field + '-' + id) ||
+                    document.querySelector(`#card-${id} [id="${field}-${id}"]`);
+      if (value !== '' && (isNaN(num) || num < 0 || num > 20)) {
+        if(input) input.classList.add('error');
+      } else {
+        if(input) input.classList.remove('error');
+      }
+    }
+
+    m[field] = value;
+    if (field === 'coef') {
+      const display = document.getElementById('coef-display-' + id);
+      if (display) display.textContent = parseFloat(value) || 1;
+    }
+    save();
+    refreshMatiereMoy(id);
+    updateGlobals();
+  }
+
+  function calcMatiereAvg(m) {
+    const d1 = parseFloat(m.d1);
+    const d2 = parseFloat(m.d2);
+    const compo = parseFloat(m.compo);
+    const vals = [m.d1, m.d2, m.compo];
+    if (vals.some(v => v === '' || v === null || v === undefined)) return null;
+    if ([d1,d2,compo].some(isNaN)) return null;
+    if ([d1,d2,compo].some(v => v < 0 || v > 20)) return null;
+    return (d1 + d2 + 2 * compo) / 4;
+  }
+
+  function refreshMatiereMoy(id) {
+    const m = matieres.find(x => x.id === id);
+    if (!m) return;
+    const avg = calcMatiereAvg(m);
+    const el = document.getElementById('moy-' + id);
+    if (!el) return;
+    if (avg === null) {
+      el.textContent = '—';
+      el.style.color = 'var(--muted)';
+    } else {
+      el.textContent = avg.toFixed(2) + ' /20';
+      el.style.color = avg >= 10 ? 'var(--accent)' : 'var(--red)';
+    }
+  }
+
+  function updateGlobals() {
+    const validMatieres = matieres.filter(m => {
+      const coef = parseFloat(m.coef);
+      return !isNaN(coef) && coef > 0 && calcMatiereAvg(m) !== null;
+    });
+
+    document.getElementById('nbMatieres').textContent = matieres.length;
+    const totalCoef = matieres.reduce((s, m) => s + (parseFloat(m.coef) || 1), 0);
+    document.getElementById('coefTotal').textContent = totalCoef % 1 === 0 ? totalCoef : totalCoef.toFixed(1);
+
+    const moyEl = document.getElementById('moyenneVal');
+    const badge = document.getElementById('appreciationBadge');
+    const bar = document.getElementById('progressBar');
+
+    if (validMatieres.length === 0) {
+      moyEl.innerHTML = '—<span class="denom">/20</span>';
+      badge.textContent = 'Ajoute des matières';
+      badge.className = 'appreciation-badge';
+      bar.style.width = '0%';
+      return;
+    }
+
+    const sumPond = validMatieres.reduce((s, m) => s + calcMatiereAvg(m) * (parseFloat(m.coef) || 1), 0);
+    const sumCoef = validMatieres.reduce((s, m) => s + (parseFloat(m.coef) || 1), 0);
+    const moy = sumPond / sumCoef;
+
+    // Pulse animation
+    moyEl.classList.remove('pulsing');
+    void moyEl.offsetWidth;
+    moyEl.classList.add('pulsing');
+
+    moyEl.innerHTML = moy.toFixed(2) + '<span class="denom">/20</span>';
+    bar.style.width = (moy / 20 * 100).toFixed(1) + '%';
+
+    // Appreciation
+    let appr, cls;
+    if (moy < 10) { appr = 'Insuffisant 😞'; cls = 'insuffisant'; }
+    else if (moy < 12) { appr = 'Passable 🙂'; cls = 'passable'; }
+    else if (moy < 14) { appr = 'Assez Bien 😊'; cls = 'assez-bien'; }
+    else if (moy < 16) { appr = 'Bien 😃'; cls = 'bien'; }
+    else { appr = 'Très Bien 🏆'; cls = 'tres-bien'; }
+
+    badge.textContent = appr;
+    badge.className = 'appreciation-badge ' + cls;
+
+    // Bar color based on appreciation
+    const colors = {
+      'insuffisant': 'var(--red)',
+      'passable': 'var(--yellow)',
+      'assez-bien': 'var(--accent2)',
+      'bien': 'var(--accent)',
+      'tres-bien': 'var(--green)'
+    };
+    bar.style.background = colors[cls] || 'var(--accent)';
+  }
+
+  function checkEmpty() {
+    const empty = document.getElementById('emptyState');
+    empty.classList.toggle('visible', matieres.length === 0);
+  }
+
+  function escHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // INIT: restore from localStorage
+  if (matieres.length > 0) {
+    matieres.forEach(m => renderMatiere(m));
+    updateGlobals();
+    checkEmpty();
+  }
+</script>
+</body>
+</html>
